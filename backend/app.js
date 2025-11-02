@@ -4,7 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 // Routers
-
+import RecipesRouter from "./src/routes/recipes.routes.js";
 
 export const app = express();
 
@@ -29,3 +29,6 @@ app.use((req, res, next) => {
   console.log(`Request method: ${req.method}\nRequest path: ${req.path}`);
   next();
 });
+
+// Routing
+app.use("/api/recipes", RecipesRouter);
