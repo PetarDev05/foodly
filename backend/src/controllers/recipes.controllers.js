@@ -27,6 +27,7 @@ export const getPersonalRecipes = async (req, res) => {
 
 // Create new recipe
 export const createNewRecipe = async (req, res) => {
+  // Dodaj deo za slike kasnije
   try {
     // const { userId } = req.params;
     // if (!mongoose.Types.ObjectId.isValid(userId)) {
@@ -34,7 +35,7 @@ export const createNewRecipe = async (req, res) => {
     //     message: "Invalid userId",
     //   });
     // }
-    const { name, ingredients, preparation, image, category } = req.body;
+    const { name, category, ingredients, image, preparation } = req.body;
     const newRecipe = await Recipe.create({
       // userId,
       name,
@@ -45,9 +46,10 @@ export const createNewRecipe = async (req, res) => {
     });
     res.status(200).json({
       newRecipe,
-      message: "New recipe created successfully",
+      message: "New recipe created",
     });
   } catch (error) {
+    console.log(error);
     res.status(400).json({
       message: "Error creating new recipe",
     });
