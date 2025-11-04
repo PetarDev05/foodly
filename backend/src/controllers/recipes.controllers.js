@@ -65,7 +65,7 @@ export const deleteRecipe = async (req, res) => {
       });
     }
     const deletedRecipe = await Recipe.findByIdAndDelete(recipeId);
-    if (!deleteRecipe) {
+    if (!deletedRecipe) {
       res.status(404).json({
         message: "Recipe not found",
       });

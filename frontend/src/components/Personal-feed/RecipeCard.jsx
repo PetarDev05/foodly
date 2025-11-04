@@ -8,7 +8,29 @@ import { FaRegBookmark } from "react-icons/fa6";
 import { FaRegHeart } from "react-icons/fa";
 import { FaRegTrashCan } from "react-icons/fa6";
 
+// hooks
+import useRecipesContext from "../../hooks/useRecipesContext.jsx";
+
 const RecipeCard = ({ recipe }) => {
+  const { dispatch: dispatchRecipes } = useRecipesContext();
+
+  const deleteRecipe = async () => {
+    const url = `http://localhost:8000/api/recipes/personal/delete/${recipe._id}`;
+    const options = {
+      method: "DELETE",
+      headers: {
+        "Content-type": "application/json; charset=UTF-8",
+      },
+    };
+
+    const response = await fetch(url, options);
+    const json = await response.json();
+    if (!response.ok) {
+      throw new Error("Error deleting recipe");
+    }
+    dispatchRecipes({ type: "DELETE_RECIPE", payload: json.deletedRecipe });
+  };
+
   const isGreather = recipe.ingredients.length > 3;
   const firstThree = recipe.ingredients.slice(0, 3);
 
@@ -51,18 +73,23 @@ const RecipeCard = ({ recipe }) => {
             )}
           </ul>
         </div>
-        <p className="w-full flex flex-row items-center justify-between text-(--text)">
-          <span className="">Category: {recipe.category}</span>
-          <span className="">
-            <FaRegTrashCan />
-          </span>
-        </p>
-        <Link
-          to="/details"
-          className="w-full bg-(--primary) text-center text-(--white) py-2 rounded-full cursor-pointer"
-        >
-          See more
-        </Link>
+        <div className="w-full flex flex-col items-center gap-3">
+          <p className="w-full flex flex-row items-center justify-between text-(--text)">
+            <span className="">Category: {recipe.category}</span>
+            <span
+              onClick={deleteRecipe}
+              className="text-xl p-2 bg-(--light-gray) rounded-full cursor-pointer"
+            >
+              <FaRegTrashCan />
+            </span>
+          </p>
+          <Link
+            to="/details"
+            className="w-full bg-(--primary) text-center text-(--white) py-2 rounded-full cursor-pointer"
+          >
+            See more
+          </Link>
+        </div>
       </div>
     </div>
   );

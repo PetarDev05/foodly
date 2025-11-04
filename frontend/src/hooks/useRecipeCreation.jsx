@@ -1,6 +1,8 @@
 // dependencies
 import { useState } from "react";
 
+// hooks
+
 const useRecipeCreation = () => {
   const [error, setError] = useState("");
   const [disabled, setDisabled] = useState(false);
@@ -16,9 +18,7 @@ const useRecipeCreation = () => {
     const response = await fetch(url, options);
     const json = await response.json();
     if (!response.ok) {
-      setError(json.message);
-      setDisabled(false);
-      return;
+      throw new Error("Error creating new recipe");
     }
   };
 

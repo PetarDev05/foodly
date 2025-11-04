@@ -5,16 +5,16 @@ import { useState } from "react";
 import IngredientsInput from "./IngredientsInput.jsx";
 
 // hooks
-import useRecipeCreation from "../../hooks/useRecipeCreation.jsx";
+import useRecipesContext from "../../hooks/useRecipesContext.jsx";
 
 const Form = () => {
-  const { createRecipe, error, disabled } = useRecipeCreation();
+  const { dispatch: dispatchRecipes } = useRecipesContext();
   const [recipeData, setRecipeData] = useState({
     name: "",
     category: "",
     ingredients: [],
     preparation: "",
-    image: "recipe.jpg"
+    image: "recipe.jpg",
   });
 
   const handleChange = (e) => {
@@ -24,7 +24,21 @@ const Form = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await createRecipe(recipeData);
+    const url = "http://localhost:8000/api/recipes/form/new";
+    const options = {
+      method: "POST",
+      body: JSON.stringify(recipeData),
+      headers: {
+        "Content-type": "application/json; charset=UTF-8",
+      },
+    };
+    const response = await fetch(url, options);
+    const json = await response.json();
+    if (!response.ok) {
+      throw new Error("Error creating new recipe");
+    }
+    dispatchRecipes({ type: "CREATE_NEW_RECIPE", payload: json.newRecipe });
+
     setRecipeData({
       name: "",
       category: "",
@@ -80,17 +94,9 @@ const Form = () => {
         onChange={handleChange}
       ></textarea>
 
-      <button
-        disabled={disabled}
-        className="w-full bg-(--primary) text-(--white) py-2 rounded-full cursor-pointer"
-      >
+      <button className="w-full bg-(--primary) text-(--white) py-2 rounded-full cursor-pointer">
         Create
       </button>
-      {error && (
-        <p className="w-full border border-red-500 py-1 text-center rounded-lg bg-red-100 text-red-500">
-          {error}
-        </p>
-      )}
     </form>
   );
 };
