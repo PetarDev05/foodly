@@ -16,6 +16,15 @@ const RecipesContextProvider = ({ children }) => {
             (item) => item._id !== action.payload._id
           ),
         };
+      case "LIKE_RECIPE":
+        return {
+          recipes: state.recipes.map((item) => {
+            if (item._id === action.payload.recipeId) {
+              return { ...item, likes: action.payload.likes };
+            }
+            return item;
+          }),
+        };
       default:
         return state;
     }

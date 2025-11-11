@@ -6,16 +6,24 @@ import IngredientsInput from "./IngredientsInput.jsx";
 
 // hooks
 import useRecipesContext from "../../hooks/useRecipesContext.jsx";
+import useUsersContext from "../../hooks/useUsersContext.jsx";
+import useAuthFetch from "../../hooks/useAuthFetch.jsx";
+import useMessagesContext from "../../hooks/useMessagesContext.jsx";
 
 const Form = () => {
   const { dispatch: dispatchRecipes } = useRecipesContext();
+  const { user } = useUsersContext();
+  const { dispatch: dispatchMessage } = useMessagesContext();
+  const authFetch = useAuthFetch();
+  const [imageText, setImageText] = useState("Chose image");
   const [recipeData, setRecipeData] = useState({
     name: "",
     category: "",
     ingredients: [],
     preparation: "",
-    image: "recipe.jpg",
   });
+
+  const [selectedFile, setSelectedFile] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -24,28 +32,48 @@ const Form = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const url = "http://localhost:8000/api/recipes/form/new";
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+    formData.append("name", recipeData.name);
+    formData.append("category", recipeData.category);
+    formData.append("preparation", recipeData.preparation);
+    formData.append("ingredients", JSON.stringify(recipeData.ingredients));
+
+    const url = `http://localhost:8000/api/recipes/form/new/${user._id}`;
     const options = {
       method: "POST",
-      body: JSON.stringify(recipeData),
-      headers: {
-        "Content-type": "application/json; charset=UTF-8",
-      },
+      body: formData,
     };
-    const response = await fetch(url, options);
-    const json = await response.json();
-    if (!response.ok) {
-      throw new Error("Error creating new recipe");
-    }
-    dispatchRecipes({ type: "CREATE_NEW_RECIPE", payload: json.newRecipe });
+    const data = await authFetch(url, options);
+
+    dispatchRecipes({
+      type: "CREATE_NEW_RECIPE",
+      payload: data.newRecipe,
+    });
+    dispatchMessage({
+      type: "CREATE_RECIPE",
+      payload: { text: "Recipe created successfully", show: true },
+    });
+    setTimeout(() => {
+      dispatchMessage({ type: "HIDE_MESSAGE" });
+    }, 4000);
 
     setRecipeData({
       name: "",
       category: "",
       ingredients: [],
       preparation: "",
-      image: "recipe.jpg",
     });
+    setSelectedFile(null);
+    setImageText("Choose image");
+  };
+
+  const handleImage = (e) => {
+    if (e.target.files) {
+      const file = e.target.files[0];
+      setSelectedFile(file);
+      setImageText(file.name);
+    }
   };
 
   return (
@@ -74,17 +102,17 @@ const Form = () => {
         </option>
         <option value="snacks">Snacks</option>
         <option value="desserts">Desserts</option>
-        <option value="main-dishes">Main dishes</option>
-        <option value="soups-stews">Soups & stews</option>
+        <option value="main dishes">Main dishes</option>
+        <option value="soups & stews">Soups & stews</option>
         <option value="salads">Salads</option>
       </select>
       <label
         htmlFor="file"
-        className="w-full bg-(--light-gray) py-2 px-3 rounded-full text-(--text) border-2 focus:border-(--primary) outline-none border-transparent"
+        className="w-full bg-(--light-gray) py-2 px-3 rounded-full text-(--text) border-2 focus:border-(--primary) outline-none border-transparent cursor-pointer"
       >
-        Choose image
+        {imageText}
       </label>
-      <input id="file" type="file" className="hidden" />
+      <input id="file" onChange={handleImage} type="file" className="hidden" />
       <IngredientsInput recipeData={recipeData} setRecipeData={setRecipeData} />
       <textarea
         className="w-full bg-(--light-gray) py-2 px-3 rounded-xl text-(--text) border-2 focus:border-(--primary) outline-none border-transparent"

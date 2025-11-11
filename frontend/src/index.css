@@ -8,6 +8,13 @@
   --light-gray: #f1f1f1;
   --gray: #999999;
   --heart: #f35f5f;
+  --secondary: #f82a68;
+  --error-bg: #ffcaca;
+  --error: #ff2c2c;
+  --saved: #ffebf2;
+  --main: #f5f5f5;
+  --comments-bg: #f0f0f0;
+  --check: #13b476;
 }
 
 * {
