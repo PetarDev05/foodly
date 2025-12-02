@@ -7,7 +7,7 @@ dotenv.config({
   path: "./.env",
 });
 
-// PORT 
+// PORT
 const port = process.env.PORT || 3000;
 connectDB()
   .then(() => {
